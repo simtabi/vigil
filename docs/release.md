@@ -40,19 +40,11 @@ publishes a GitHub pre-release.
    `--ref vX.Y.Z`: that runs the copy of `release.yml` the tag carries, which for
    `v0.1.0` is the older dispatch-only workflow.
 
-**The `Release` workflow is still disabled in Actions** (`disabled_manually`
-since 2026-11-08, when binary releases were on hold), so neither a tag push nor a
-request runs it until the owner enables it:
-
-```bash
-gh workflow enable release.yml --repo simtabi/vigil
-gh workflow list --repo simtabi/vigil --all     # Release: active
-```
-
-It was disabled because a dispatch with `--ref` runs the workflow the tag
-carries. Measured 2026-11-13, the only version tag on GitHub is `v0.1.0`, and its
-`release.yml` is dispatch-only and refuses to run without `-f confirm=release-go`,
-so enabling the workflow exposes no unconfirmed release path.
+**The `Release` workflow is enabled in Actions.** It was disabled from
+2026-11-08 to protect older tags whose `release.yml` published without
+confirmation; those tags are gone (measured 2026-11-30, the only version tags on
+GitHub are `v0.1.0` and `src/v0.1.0`), and the owner re-enabled it. Check it with
+`gh workflow list --repo simtabi/vigil --all`, which shows `Release` as `active`.
 
 ## Repository layout
 

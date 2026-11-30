@@ -87,6 +87,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `TestDocsOfferNoGoInstall` and `TestReleaseMirrorsTheSrcTag`.
 
 ### Documentation
+- `docs/release.md` no longer says the Release workflow is disabled: the owner re-enabled it after the old tags it guarded against were removed.
 - **Docs follow the `src/` module and `build/<os>/` layout.** README,
   CONTRIBUTING, `installation.md`, `updating.md`, `release.md`, `architecture.md`,
   `brand.md` and `cli.md` give the new paths. They still say binary releases are
