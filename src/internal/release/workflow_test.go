@@ -319,6 +319,27 @@ func TestDocsOfferNoGoInstall(t *testing.T) {
 	}
 }
 
+// The install scripts are a channel too: when the release download fails they
+// say how to build from source, never `go install` (no go install channel,
+// owner decision 2026-11-13).
+func TestInstallScriptsOfferNoGoInstall(t *testing.T) {
+	root := repoRoot(t)
+	scripts, err := filepath.Glob(filepath.Join(root, "src", "scripts", "install.*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// install.sh and install.ps1 on 2026-11-30.
+	if len(scripts) < 2 {
+		t.Fatalf("found %d install scripts, want at least 2: the glob is not looking at src/scripts", len(scripts))
+	}
+	for _, f := range scripts {
+		if m := goInstall.FindString(readFile(t, f)); m != "" {
+			rel, _ := filepath.Rel(root, f)
+			t.Errorf("%s runs %q; on a failed download it must point at a build from source", rel, m)
+		}
+	}
+}
+
 // The pattern above has to be able to fail.
 func TestGoInstallPatternMatches(t *testing.T) {
 	for _, line := range []string{

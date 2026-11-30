@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install vigil on macOS/Linux by downloading the latest prebuilt release and
-# verifying its SHA-256. Falls back to building from source if Go is present.
+# verifying its SHA-256. If the download fails, it prints how to build from source.
 #
 #   curl -fsSL https://raw.githubusercontent.com/simtabi/vigil/main/src/scripts/install.sh | sh
 #   ./src/scripts/install.sh                  # binary only, to ~/.local/bin
@@ -62,10 +62,10 @@ if curl $dl_opts "${BASE}/${asset}" -o "${tmp}/${asset}" && curl -fsSL "${BASE}/
   install -m 0755 "${tmp}/${asset%.tar.gz}" "${PREFIX}/vigil"
   echo "Installed: ${PREFIX}/vigil"
 else
-  echo "Download failed; trying to build from source..." >&2
-  command -v go >/dev/null 2>&1 || { echo "Go not found and download failed." >&2; exit 1; }
-  GOBIN="$PREFIX" go install "github.com/${REPO}/src/cmd/vigil@latest"
-  echo "Installed (from source): ${PREFIX}/vigil"
+  echo "Download failed. To build from source instead:" >&2
+  echo "  git clone https://github.com/${REPO}.git && cd vigil && make build" >&2
+  echo "  then put build/<os>/vigil on your PATH (see docs/installation.md)" >&2
+  exit 1
 fi
 
 case ":$PATH:" in *":$PREFIX:"*) ;; *) echo "note: add $PREFIX to your PATH";; esac

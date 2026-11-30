@@ -1,5 +1,5 @@
 # Install vigil on Windows by downloading the latest prebuilt release and
-# verifying its SHA-256. Falls back to `go install` if Go is present.
+# verifying its SHA-256. If the download fails, it prints how to build from source.
 #
 #   irm https://raw.githubusercontent.com/simtabi/vigil/main/src/scripts/install.ps1 | iex
 #   ./src/scripts/install.ps1 -Prefix C:\Tools
@@ -37,12 +37,10 @@ try {
 }
 catch {
     Write-Warning "Download failed: $_"
-    if (Get-Command go -ErrorAction SilentlyContinue) {
-        Write-Host "Building from source..."
-        $env:GOBIN = $Prefix
-        go install "github.com/$repo/src/cmd/vigil@latest"
-    }
-    else { throw "Go not found and download failed." }
+    Write-Host "To build from source instead:"
+    Write-Host "  git clone https://github.com/$repo.git; cd vigil; make build   (from Git Bash)"
+    Write-Host "  then put build\windows\vigil.exe on your Path (see docs/installation.md)"
+    throw "Download failed."
 }
 finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 
