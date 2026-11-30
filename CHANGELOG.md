@@ -33,6 +33,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   release download fails.
 
 ### Changed
+- **The install scripts no longer fall back to `go install`.** When the release download fails, `install.sh` and `install.ps1` print how to build from source (`git clone`, `make build`) and exit with an error, since there is no `go install` channel (decided 2026-11-13). `TestInstallScriptsOfferNoGoInstall` fails if either script runs `go install` again.
 - `release.yml` calls simtabi/.github's shared `go-release.yml` at its `v0.1.0` release (`b3388da`), pinned as `@<commit>  # v0.1.0` so Dependabot can advance the commit and the tag comment together. v0.1.0 replaces the withdrawn `v1.0.0` and `v1.0.1`: it adds optional inputs only (`node-version` among them), fetches every owned org's Go modules from git rather than proxy.golang.org, and changes nothing a caller passes.
 - `make check-build` asserts how many files it inspected in `build/`, not only that nothing is out of place: `make build` passes a floor of 2 (`targets.txt` and the binary) and `make cross` and `make dist` one per target plus `targets.txt` and `checksums.txt`, through `BUILD_LAYOUT_MIN`, so a check that reads an empty or wrong directory fails instead of passing.
 - **Binaries ship on the GitHub release only, built on a version tag or on
@@ -87,6 +88,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `TestDocsOfferNoGoInstall` and `TestReleaseMirrorsTheSrcTag`.
 
 ### Documentation
+- `docs/release.md` no longer says the Release workflow is disabled: the owner re-enabled it after the old tags it guarded against were removed.
 - **Docs follow the `src/` module and `build/<os>/` layout.** README,
   CONTRIBUTING, `installation.md`, `updating.md`, `release.md`, `architecture.md`,
   `brand.md` and `cli.md` give the new paths. They still say binary releases are
