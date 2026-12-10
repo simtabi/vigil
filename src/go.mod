@@ -9,9 +9,9 @@ require (
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/bendahl/uinput v1.7.0
 	github.com/briandowns/spinner v1.23.2
-	github.com/charmbracelet/bubbles v1.0.0
-	github.com/charmbracelet/bubbletea v1.3.10
-	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/bubbles v1.0.1
+	github.com/charmbracelet/bubbletea v1.3.11
+	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/creativeprojects/go-selfupdate v1.7.1
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gofrs/flock v0.13.2
