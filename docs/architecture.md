@@ -43,7 +43,7 @@ repository presents stays at the root. Paths below are under `src/`.
 cmd/vigil/      main entrypoint (the package directory names the `vigil` binary)
 internal/cli/   cobra CLI (run, install, on/off/resume, status, config, schedule,
                 auth, doctor, self/upgrade, tui)
-tui/            bubbletea hub (dashboard, schedule & settings editors, wizard)
+tui/            bubbletea v2 hub (dashboard, schedule & settings editors, wizard)
 scripts/        build-all.sh (build/<os>/), extract-changelog.sh, install/uninstall
 tools/iconz/    separate module: brand PNGs + Windows .syso from assets/vigil.svg
 internal/

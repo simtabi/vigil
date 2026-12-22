@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
 	"github.com/simtabi/vigil/src/internal/config"
 )
 
 // RunWizard launches the guided setup wizard and writes config on completion.
 func RunWizard(opts Options) error {
 	wm := newWizard(opts)
-	final, err := tea.NewProgram(wm, tea.WithAltScreen()).Run()
+	final, err := tea.NewProgram(wm).Run()
 	if err != nil {
 		return err
 	}
@@ -82,7 +82,7 @@ func newWizard(opts Options) wizardModel {
 func (m wizardModel) Init() tea.Cmd { return nil }
 
 func (m wizardModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	key, ok := msg.(tea.KeyMsg)
+	key, ok := msg.(tea.KeyPressMsg)
 	if !ok {
 		return m, nil
 	}
@@ -137,7 +137,7 @@ func (m wizardModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // choose handles a cursor list step.
-func (m wizardModel) choose(key tea.KeyMsg, n int, set func(i int)) (tea.Model, tea.Cmd) {
+func (m wizardModel) choose(key tea.KeyPressMsg, n int, set func(i int)) (tea.Model, tea.Cmd) {
 	switch key.String() {
 	case "up", "k":
 		if m.cursor > 0 {
@@ -158,7 +158,7 @@ func (m wizardModel) choose(key tea.KeyMsg, n int, set func(i int)) (tea.Model, 
 }
 
 // text handles a single text-input step writing into dst (def used as placeholder).
-func (m wizardModel) text(key tea.KeyMsg, dst *string, def string) (tea.Model, tea.Cmd) {
+func (m wizardModel) text(key tea.KeyPressMsg, dst *string, def string) (tea.Model, tea.Cmd) {
 	if !m.input.Focused() {
 		m.input.SetValue(*dst)
 		m.input.Placeholder = def
@@ -224,7 +224,15 @@ func (m wizardModel) prev() int {
 	return wEngine
 }
 
-func (m wizardModel) View() string {
+// View implements tea.Model; see model.View for why AltScreen is set here.
+func (m wizardModel) View() tea.View {
+	v := tea.NewView(m.render())
+	v.AltScreen = true
+	return v
+}
+
+// render is the current step as a plain string, so tests can read it.
+func (m wizardModel) render() string {
 	// The timezone step is a full searchable picker with its own footer.
 	if m.step == wTimezone {
 		return titleStyle.Render("  Setup wizard") + "\n\n" + m.tz.view()

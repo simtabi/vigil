@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
 	"github.com/simtabi/vigil/src/internal/tz"
 )
 
@@ -41,7 +41,7 @@ func newPicker(title, current string) picker {
 //   - chosen != "" → a value was selected (commit it)
 //   - cancelled == true → user pressed Esc (abandon)
 //   - both zero → still picking
-func (p *picker) update(key tea.KeyMsg) (chosen string, cancelled bool) {
+func (p *picker) update(key tea.KeyPressMsg) (chosen string, cancelled bool) {
 	switch key.String() {
 	case "esc":
 		return "", true

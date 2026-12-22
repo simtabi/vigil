@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"runtime"
 
+	"charm.land/lipgloss/v2"
 	"github.com/simtabi/vigil/src/internal/brand"
 	"github.com/simtabi/vigil/src/internal/cli/ui"
 	"github.com/spf13/cobra"
@@ -26,7 +27,9 @@ var versionCmd = &cobra.Command{
 				"go": runtime.Version(), "platform": runtime.GOOS + "/" + runtime.GOARCH,
 			})
 		}
-		fmt.Println(brand.Banner(version, commit, date, ui.ColorEnabled()))
+		// lipgloss v2 styles are not downsampled by Render; its Println writes
+		// through a colorprofile writer that fits them to the terminal.
+		lipgloss.Println(brand.Banner(version, commit, date, ui.ColorEnabled()))
 		fmt.Printf("%s %s/%s\n", runtime.Version(), runtime.GOOS, runtime.GOARCH)
 		return nil
 	},
