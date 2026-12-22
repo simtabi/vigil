@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/simtabi/vigil/src/internal/brand"
 	"github.com/simtabi/vigil/src/internal/config"
 	"github.com/simtabi/vigil/src/internal/control"
@@ -34,7 +34,7 @@ type Options struct {
 
 // Run starts the interactive UI.
 func Run(opts Options) error {
-	p := tea.NewProgram(newModel(opts), tea.WithAltScreen())
+	p := tea.NewProgram(newModel(opts))
 	_, err := p.Run()
 	return err
 }
@@ -203,7 +203,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.subCursor = 0
 		}
 		return m, tick()
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch m.screen {
 		case screenMenu:
 			return m.updateMenu(msg)
@@ -232,7 +232,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // back reports whether a key means "go back / dismiss".
-func back(msg tea.KeyMsg) bool {
+func back(msg tea.KeyPressMsg) bool {
 	switch msg.String() {
 	case "esc", "q", "enter", "backspace", "left", "h":
 		return true
@@ -252,7 +252,7 @@ func moveCursor(cur, n, delta int) int {
 	return cur
 }
 
-func (m model) updateMenu(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateMenu(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -315,7 +315,7 @@ var overrideItems = []struct {
 	{"back", 0, "Back"},
 }
 
-func (m model) updateOverride(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateOverride(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc":
 		m.screen = screenMenu
@@ -374,7 +374,7 @@ var accountItems = []struct {
 	{nil, "Back", ""},
 }
 
-func (m model) updateAccount(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateAccount(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc":
 		m.screen = screenMenu
@@ -401,7 +401,7 @@ var onboardItems = []struct{ key, label, desc string }{
 	{"quit", "Quit", ""},
 }
 
-func (m model) updateOnboard(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateOnboard(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -442,7 +442,7 @@ func onboardLabels() []string {
 
 // ---- Timezone picker (screenTZ) ----
 
-func (m model) updateTZ(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateTZ(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	chosen, cancelled := m.tz.update(msg)
 	switch {
 	case cancelled:
@@ -485,7 +485,16 @@ func (m model) netStrip() string {
 	return offlineStyle.Render("● offline")
 }
 
-func (m model) View() string {
+// View implements tea.Model. The content is render's string; the alternate
+// screen is declared on the view in v2, where tea.WithAltScreen no longer exists.
+func (m model) View() tea.View {
+	v := tea.NewView(m.render())
+	v.AltScreen = true
+	return v
+}
+
+// render is the current screen as a plain string, so tests can read it.
+func (m model) render() string {
 	switch m.screen {
 	case screenOverride:
 		return m.menuFrame("Override", listView(overrideItemsLabels(), m.subCursor))

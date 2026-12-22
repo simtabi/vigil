@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/simtabi/vigil/src/internal/config"
 	"github.com/simtabi/vigil/src/internal/control"
 	"github.com/simtabi/vigil/src/internal/schedule"
@@ -32,28 +32,28 @@ func testOpts(t *testing.T, withConfig bool) Options {
 	return opts
 }
 
-func keyMsg(s string) tea.KeyMsg {
+func keyMsg(s string) tea.KeyPressMsg {
 	switch s {
 	case "up":
-		return tea.KeyMsg{Type: tea.KeyUp}
+		return tea.KeyPressMsg{Code: tea.KeyUp}
 	case "down":
-		return tea.KeyMsg{Type: tea.KeyDown}
+		return tea.KeyPressMsg{Code: tea.KeyDown}
 	case "left":
-		return tea.KeyMsg{Type: tea.KeyLeft}
+		return tea.KeyPressMsg{Code: tea.KeyLeft}
 	case "right":
-		return tea.KeyMsg{Type: tea.KeyRight}
+		return tea.KeyPressMsg{Code: tea.KeyRight}
 	case "enter":
-		return tea.KeyMsg{Type: tea.KeyEnter}
+		return tea.KeyPressMsg{Code: tea.KeyEnter}
 	case "esc":
-		return tea.KeyMsg{Type: tea.KeyEsc}
+		return tea.KeyPressMsg{Code: tea.KeyEscape}
 	case "tab":
-		return tea.KeyMsg{Type: tea.KeyTab}
+		return tea.KeyPressMsg{Code: tea.KeyTab}
 	case "backspace":
-		return tea.KeyMsg{Type: tea.KeyBackspace}
+		return tea.KeyPressMsg{Code: tea.KeyBackspace}
 	case "space":
-		return tea.KeyMsg{Type: tea.KeySpace}
+		return tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}
 	default:
-		return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
+		return tea.KeyPressMsg{Code: []rune(s)[0], Text: s}
 	}
 }
 
@@ -550,16 +550,44 @@ func TestViewSmoke(t *testing.T) {
 		m.enterEditor()
 		m.enterSettings()
 		m.screen = s
-		if got := m.View(); got == "" {
-			t.Errorf("View() empty for screen %v", s)
+		if got := m.render(); got == "" {
+			t.Errorf("render() empty for screen %v", s)
+		}
+		// View is what bubbletea v2 draws: the same content, on the alt screen.
+		v := m.View()
+		if v.Content != m.render() {
+			t.Errorf("View().Content differs from render() for screen %v", s)
+		}
+		if !v.AltScreen {
+			t.Errorf("View() must declare AltScreen for screen %v", s)
 		}
 	}
 	// Error states render too.
 	m := newModel(testOpts(t, false)) // no config → cfgErr/stErr set
 	for _, s := range []screen{screenMenu, screenDashboard, screenOnboard} {
 		m.screen = s
-		if m.View() == "" {
-			t.Errorf("View() empty for error-state screen %v", s)
+		if m.render() == "" {
+			t.Errorf("render() empty for error-state screen %v", s)
 		}
+	}
+}
+
+// TestWizardViewDeclaresAltScreen covers the setup wizard's own tea.Model.
+func TestWizardViewDeclaresAltScreen(t *testing.T) {
+	w := newWizard(testOpts(t, false))
+	v := w.View()
+	if v.Content == "" || v.Content != w.render() {
+		t.Errorf("wizard View().Content = %q, want render() %q", v.Content, w.render())
+	}
+	if !v.AltScreen {
+		t.Error("wizard View() must declare AltScreen")
+	}
+}
+
+// TestSpaceKeyName pins the v2 key name: a space bar press reads
+// "space" (v1 read " "), and the settings editor binds that name.
+func TestSpaceKeyName(t *testing.T) {
+	if got := keyMsg("space").String(); got != "space" {
+		t.Fatalf("space key reads %q, want %q", got, "space")
 	}
 }

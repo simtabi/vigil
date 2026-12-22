@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/simtabi/vigil/src/internal/config"
 )
 
@@ -32,7 +32,7 @@ func (m *model) enterEditor() {
 	m.flash = ""
 }
 
-func (m model) updateEditor(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateEditor(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	wins := &m.edit.Schedule.Windows
 	switch msg.String() {
 	case "esc":

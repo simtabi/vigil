@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/simtabi/vigil/src/internal/config"
 )
 
@@ -36,7 +36,7 @@ func (m *model) enterSettings() {
 	m.flash = ""
 }
 
-func (m model) updateSettings(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateSettings(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if m.setEditing {
 		switch msg.String() {
 		case "enter":
@@ -82,7 +82,7 @@ func (m model) updateSettings(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.adjustRow(-1)
 	case "right", "l", "+", "=":
 		m.adjustRow(1)
-	case " ":
+	case "space":
 		m.adjustRow(1)
 	case "enter":
 		if m.setRow == rowTimezone {

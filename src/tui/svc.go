@@ -1,6 +1,6 @@
 package tui
 
-import tea "github.com/charmbracelet/bubbletea"
+import tea "charm.land/bubbletea/v2"
 
 var serviceActions = []struct{ cmd, label, desc string }{
 	{"install", "Install", "Install + start the background service"},
@@ -11,7 +11,7 @@ var serviceActions = []struct{ cmd, label, desc string }{
 	{"", "Back", ""},
 }
 
-func (m model) updateService(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m model) updateService(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc":
 		m.screen = screenMenu
