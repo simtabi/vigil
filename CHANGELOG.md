@@ -8,6 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- **The build uses Go 1.27.5**, which fixes GO-2026-7038, 7049, 7051 and 7052 in the standard
+  library. `golang.org/x/crypto` v0.62.0 replaces an older version with known vulnerabilities that
+  this code does not call. The icon helper's `golang.org/x` modules move to their latest versions.
+  `go-selfupdate` moves to v1.7.2, and the icon helper to `oksvg` v0.1.0.
 - **CI scans for known vulnerabilities.** A `govulncheck` job runs on every pull request,
   pinned to `v1.9.0`. vigil had no vulnerability scan of any kind, which is why it sat on an
   advisory-carrying Go release with nothing reporting it -- the exposure was found by comparing
